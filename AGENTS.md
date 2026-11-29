@@ -140,6 +140,8 @@ Reglas derivadas:
 
 ### 6.2 Doble barrera (obligatoria)
 
+> **Creación:** `POST /tickets` no es una transición (no hay par `origen → destino`). El ticket nace en `Abierto` porque el trigger `BEFORE INSERT` lo exige; el dominio exporta `ESTADO_INICIAL` para que la API no invente otro estado.
+
 **Barrera 1 — Dominio (JS puro):** `src/domain/ticket-state-machine.js`
 - Módulo **puro**: sin I/O, sin BD, sin `Date.now()`, sin dependencias de Express.
 - Expone `ESTADOS`, `TRANSICIONES_VALIDAS`, `puedeTransicionar(origen, destino)` y `validarTransicion(origen, destino)`.
@@ -156,6 +158,7 @@ Reglas derivadas:
 - El rollback de PostgreSQL garantiza que **ni siquiera un `UPDATE` manual** pueda violar el flujo.
 - La API mapea el error SQL a **409**, con el mismo contrato de respuesta que la barrera 1.
 - Ambas barreras usan **la misma tabla de transiciones** como fuente única (la tabla SQL se siembra desde la lista canónica de §7).
+- La **auditoría** en `ticket_historial` la escribe **la API**, no el trigger: el trigger solo valida. Consecuencia (decisión **API-only**, ADR-0004): un `UPDATE` SQL directo válido no genera historial.
 
 > Si ambas barreras se contradicen, **se corrige la tabla canónica de §7 y su migración** antes de tocar el código.
 
@@ -167,7 +170,7 @@ Reglas derivadas:
 |---|---|---|---|
 | **Abierto** | `Asignado` | Agente toma el ticket | Vía `PATCH /tickets/:id/asignacion` |
 | **Asignado** | `En proceso` | Agente inicia trabajo | — |
-| **En proceso** | `Escalado` | Agente o Worker (SLA) | Dispara evento → email + WhatsApp (B) |
+| **En proceso** | `Escalado` | Agente o Worker (SLA) | Requiere `motivo` de escalamiento; dispara evento → email + WhatsApp (B) |
 | **En proceso** | `Resuelto` | Agente | Requiere `motivo` de resolución |
 | **Escalado** | `En proceso` | Agente senior reanuda | — |
 | **Escalado** | `Resuelto` | Agente senior | Requiere `motivo` de resolución |
@@ -202,9 +205,10 @@ Reglas derivadas:
 
 Convenciones:
 - Todas las rutas salvo `/health` y `/auth/login` exigen `Authorization: Bearer <JWT>`.
+- Mientras no exista `/src/auth/` (C), se usa el stub `src/api/auth-stub.js`: con `NODE_ENV=production` responde **401 `{ "error": "NO_AUTENTICADO" }`** si falta el header; con `NODE_ENV=development` (o con header) inyecta `req.user = { rol: 'agente', id: 'dev' }`. `TODO(C)`: reemplazar por el middleware JWT real.
 - Roles: `usuario`, `agente`, `senior`, `admin`. `PATCH /tickets/:id/estado` está restringido por rol.
 - Errores uniformes: `{ "error": "CODIGO", "message": "...", "details": {} }`.
-- El cuerpo de un 409 de transición **debe** incluir `from` y `to`.
+- **Excepción:** el 409 de transición usa **exactamente** `{ "error": "TRANSICION_INVALIDA", "from": "...", "to": "..." }`, sin `message` ni `details` (ver §6.2).
 
 ---
 

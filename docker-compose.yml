@@ -62,6 +62,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
+      # Puerto adicional para los tests de integración desde el host: en equipos
+      # con PostgreSQL nativo en 5432, Windows entrega las conexiones al servicio
+      # local en vez de al proxy de Docker. 5433 siempre llega al contenedor.
+      - "${POSTGRES_TEST_PORT:-55432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       # Migraciones de A (001_init.sql + 002_trigger_transiciones.sql).

@@ -1,4 +1,5 @@
 import express from 'express';
+import authStub from './api/auth-stub.js';
 import ticketsRoutes from './api/tickets-routes.js';
 import { apiErrorMiddleware } from './api/error-middleware.js';
 
@@ -14,6 +15,10 @@ app.get('/health', (_req, res) => {
     uptime: Number(process.uptime().toFixed(3)),
   });
 });
+
+// TODO(C): reemplazar authStub por el middleware JWT de /src/auth/.
+// /health se mantiene público (AGENTS.md §8).
+app.use(authStub);
 
 // Endpoints de tickets (AGENTS.md §8). El middleware de error va al final.
 app.use('/tickets', ticketsRoutes);
