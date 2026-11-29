@@ -1,4 +1,6 @@
 import express from 'express';
+import ticketsRoutes from './api/tickets-routes.js';
+import { apiErrorMiddleware } from './api/error-middleware.js';
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 3000);
@@ -12,6 +14,10 @@ app.get('/health', (_req, res) => {
     uptime: Number(process.uptime().toFixed(3)),
   });
 });
+
+// Endpoints de tickets (AGENTS.md §8). El middleware de error va al final.
+app.use('/tickets', ticketsRoutes);
+app.use(apiErrorMiddleware);
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`[soporteYa-api] escuchando en 0.0.0.0:${PORT}`);

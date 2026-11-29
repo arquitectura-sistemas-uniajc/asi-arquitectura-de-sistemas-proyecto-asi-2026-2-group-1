@@ -64,7 +64,9 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      # TODO(A): montar ./db/migrations:/docker-entrypoint-initdb.d:ro
+      # Migraciones de A (001_init.sql + 002_trigger_transiciones.sql).
+      # Se aplican solo al crear el volumen: para re-ejecutarlas, docker compose down -v.
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-soporteya} -d ${POSTGRES_DB:-soporteya}"]
       interval: 5s

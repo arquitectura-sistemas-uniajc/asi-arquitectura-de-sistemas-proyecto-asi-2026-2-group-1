@@ -12,7 +12,8 @@
     "lint": "echo \"TODO: ESLint (Integrante C)\""
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
   },
   "devDependencies": {
     "vitest": "^2.1.9"
