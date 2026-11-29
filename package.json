@@ -1,0 +1,26 @@
+{
+  "name": "soporteYa-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "API de SoporteYa - mesa de ayuda con tickets y SLA",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "vitest run --passWithNoTests",
+    "lint": "echo \"TODO: ESLint (Integrante C)\""
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true
+  }
+}
