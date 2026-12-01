@@ -3,11 +3,10 @@
 SoporteYa es una plataforma web para centralizar las solicitudes de soporte técnico que actualmente se pierden entre WhatsApp, correo y solicitudes de viva voz. Permite crear tickets, asignarlos a agentes, gestionar su ciclo de vida mediante una estricta máquina de estados y automatizar el escalamiento cuando se vencen los Acuerdos de Nivel de Servicio (SLA).
 
 ## Integrantes del equipo
-- Monica Ortiz (Usuario GitHub: @Monica1997-7)
-- Natalia Solís (Usuario GitHub: @natalia-solis)
-- Valentina Paz (Usuario GitHub: @valentina-paz)
+- Monica Ortiz 
+- Natalia Solís 
+- Valentina Paz 
 
-*(Nota: Reemplazar los usuarios de GitHub por los reales).*
 
 ## Documentación y Diseño
 
@@ -18,8 +17,8 @@ SoporteYa es una plataforma web para centralizar las solicitudes de soporte téc
 
 **Diagramas de Arquitectura:**
 
-- Diagrama C4 Nivel 1: `docs/arquitectura/DiagramaC4_Nivel2.pdf`
-- Diagrama C4 Nivel 2: `docs/arquitectura/DiagramaC4_Nivel1`
+- Diagrama C4 Nivel 1: `docs/arquitectura/DiagramaC4_Nivel1`
+- Diagrama C4 Nivel 2: `docs/arquitectura/DiagramaC4_Nivel2.pdf`
 
 
 **Decisiones de Arquitectura (ADRs):**
