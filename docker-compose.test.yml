@@ -1,0 +1,11 @@
+# Override SOLO para tests de integración desde el host.
+# El compose base no publica PostgreSQL (checklist Hito 1); este archivo
+# publica POSTGRES_TEST_PORT para que `pg` conecte desde el host.
+#
+# Uso:
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml up -d postgres
+#   npm run test:integration
+services:
+  postgres:
+    ports:
+      - "${POSTGRES_TEST_PORT:-55432}:5432"

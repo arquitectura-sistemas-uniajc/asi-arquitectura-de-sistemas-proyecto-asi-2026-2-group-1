@@ -1,4 +1,4 @@
--- SoporteYa - Migración 002: Barrera 2 de la doble barrera (AGENTS.md §6.2)
+-- SoporteYa - Migración 002: Barrera 2 de la doble barrera (CONTRATO.md §6.2)
 -- Se ejecuta después de 001_init.sql en /docker-entrypoint-initdb.d (orden alfabético).
 --
 -- SQLSTATE elegido: P0001 (raise_exception), NO 23514.
@@ -11,7 +11,7 @@
 CREATE OR REPLACE FUNCTION fn_validar_transicion() RETURNS trigger AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    -- Estado inicial canónico (AGENTS.md §6.2). El default de la columna ya es 'Abierto',
+    -- Estado inicial canónico (CONTRATO.md §6.2). El default de la columna ya es 'Abierto',
     -- pero un INSERT explícito con otro valor debe fallar igual.
     IF NEW.estado IS DISTINCT FROM 'Abierto' THEN
       RAISE EXCEPTION 'Estado inicial inválido: % (debe ser Abierto)', NEW.estado
@@ -47,7 +47,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 COMMENT ON FUNCTION fn_validar_transicion() IS
-  'Barrera 2: rechaza INSERT con estado != Abierto y UPDATE con pares ausentes en ticket_transiciones (AGENTS.md §6.2).';
+  'Barrera 2: rechaza INSERT con estado != Abierto y UPDATE con pares ausentes en ticket_transiciones (CONTRATO.md §6.2).';
 
 DROP TRIGGER IF EXISTS trg_validar_transicion ON tickets;
 CREATE TRIGGER trg_validar_transicion

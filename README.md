@@ -12,21 +12,26 @@ SoporteYa es una plataforma web para centralizar las solicitudes de soporte téc
 
 **Requisitos y Contrato:**
 - Requisitos No Funcionales (RNF): `docs/rnf.md`
-- Contrato del equipo y reglas de negocio: `AGENTS.md`
+- Contrato del equipo y reglas de negocio: `CONTRATO.md`
 - Evidencia de Despliegue en AWS: `docs/despliegue.md`
 
 **Diagramas de Arquitectura:**
 
-- Diagrama C4 Nivel 1: `docs/arquitectura/DiagramaC4_Nivel1`
-- Diagrama C4 Nivel 2: `docs/arquitectura/DiagramaC4_Nivel2.pdf`
+- C1 — Contexto: `docs/arquitectura/c1-contexto.png` (fuente: `c1-contexto.drawio`)
+- C2 — Contenedores: `docs/arquitectura/c2-contenedores.png` (fuente: `c2-contenedores.drawio`)
+- C3 — Componentes: `docs/arquitectura/c3-componentes.png` (fuente: `c3-componentes.drawio`)
+- Red: `docs/arquitectura/red.png` (fuente: `red.drawio`)
+- Despliegue: `docs/arquitectura/despliegue.png` (fuente: `despliegue.drawio`)
+
+**Evidencia en PDF:** `docs/arquitectura/DiagramaC4_Nivel1.pdf` y `docs/arquitectura/DiagramaC4_Nivel2.pdf`.
 
 
 **Decisiones de Arquitectura (ADRs):**
-- `docs/adr/0002-estado-inicial-y-creacion.md`
-- `docs/adr/0003-409-transicion-invalida.md`
-- `docs/adr/0004-auditoria-api-only.md`
-- `docs/adr/0005-sla-por-prioridad.md`
-- `docs/adr/0006-motivo-al-escalar.md`
+- `docs/adr/ADR-0002-estado-inicial-y-creacion.md`
+- `docs/adr/ADR-0003-409-transicion-invalida.md`
+- `docs/adr/ADR-0004-auditoria-api-only.md`
+- `docs/adr/ADR-0005-sla-por-prioridad.md`
+- `docs/adr/ADR-0006-motivo-al-escalar.md`
 
 ## Cómo ejecutar el proyecto localmente
 

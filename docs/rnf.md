@@ -16,7 +16,7 @@
 | **Métrica** | Latencia p95 de los endpoints de tickets (`GET /tickets`, `POST /tickets`, `PATCH /tickets/:id/estado`) |
 | **Umbral** | **p95 < 500 ms** |
 | **Condición de carga** | 50 usuarios concurrentes sostenidos durante 10 minutos, con mezcla 70% lecturas / 30% escrituras, sobre el stack del `docker-compose.yml` (2 réplicas de API + Postgres + Redis) |
-| **Verificación** | Script k6 en `infra/k6/` con umbral `http_req_duration{scenario:tickets} p(95) < 500`. Se corre contra `http://localhost:3000` antes de cada entrega. Evidencia: salida de k6 en `docs/despliegue/` o en el README. |
+| **Verificación** | Script k6 en `infra/k6/` con umbral `http_req_duration{scenario:tickets} p(95) < 500`. Se corre contra `http://localhost:3000` antes de cada entrega. Evidencia: salida de k6 en `docs/despliegue.md` o en el README. |
 
 **Justificación:** el pico estimado es 4.85 pet/s. Con 50 usuarios concurrentes y p95 < 500 ms, el sistema cumple el RNF de rendimiento. La máquina de estados es pura (sin I/O) y el 409 se genera antes de tocar la BD, lo que ayuda a mantener la latencia baja.
 
@@ -60,7 +60,7 @@
 | **Condición de carga** | Operación normal; intento de acceso sin token a `GET /tickets` debe dar 401 |
 | **Verificación** | (a) Nginx configurado con TLS (Let's Encrypt o certificado autofirmado en dev); (b) test de integración que hace `GET /tickets` sin `Authorization` y espera 401 en `NODE_ENV=production`; (c) revisar que la tabla `usuarios` (de C) tenga `password_hash` y no `password`. Evidencia: test en `src/api/tickets-api.test.js`. |
 
-**Justificación:** el briefing exige HTTPS, autenticación obligatoria, contraseñas encriptadas y BD aislada. El stub de auth falla cerrado en producción (401 sin Bearer).
+**Justificación:** el briefing exige HTTPS, autenticación obligatoria, contraseñas encriptadas y BD aislada. El middleware JWT falla cerrado en producción (401 sin Bearer).
 
 ---
 
@@ -140,9 +140,9 @@
 | RNF | ADR relacionado | Cómo lo justifica |
 |---|---|---|
 | RNF-01 (Rendimiento) | ADR-0003 (409 antes que 400) | La transición inválida se detecta en dominio (sin I/O) antes de tocar la BD, lo que reduce latencia. |
-| RNF-02 (Disponibilidad) | — (decisión de 2 réplicas en `AGENTS.md`) | 2 réplicas de API toleran la caída de una. |
+| RNF-02 (Disponibilidad) | — (decisión de 2 réplicas en `CONTRATO.md`) | 2 réplicas de API toleran la caída de una. |
 | RNF-03 (Concurrencia) | ADR-0005 (SLA por prioridad) | El SLA se calcula en la creación, no en cada request; reduce carga. |
-| RNF-04 (Seguridad) | ADR-0003 (409 con forma propia) | El stub de auth falla cerrado en prod |
+| RNF-04 (Seguridad) | ADR-0003 (409 con forma propia) | El middleware JWT falla cerrado en prod |
 | RNF-05 (Integridad) | ADR-0002 (Estado inicial) + ADR-0004 (Auditoría API-only) + ADR-0006 (Motivo al escalar) | La doble barrera y el estado inicial en `Abierto` garantizan integridad. |
 | RNF-06 (Observabilidad) | — (pendiente de C) | `/metrics` y Prometheus. |
 | RNF-07 (Costo) | ADR-0005 (SLA por prioridad) + ADR-0007 (si se crea) | La cotización de ~$65/mes prioriza disponibilidad sobre costo; se documenta la diferencia con el briefing. |

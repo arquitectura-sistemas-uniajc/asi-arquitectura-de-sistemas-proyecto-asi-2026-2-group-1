@@ -4,7 +4,7 @@
 - **Fecha:** 2026-11-24
 - **Decidido por:** Mónica Ortiz
 
-**Contexto:** El contrato original (`AGENTS.md`)  exigía un motivo solo cuando el ticket se marcaba como "Resuelto". Sin embargo, la implementación de la API exigía motivo tanto para "Resuelto" como para "Escalado". Esto creó una discrepancia entre el contrato escrito y el código, la cual debía resolverse antes del Hito 1.
+**Contexto:** El contrato original (`CONTRATO.md`)  exigía un motivo solo cuando el ticket se marcaba como "Resuelto". Sin embargo, la implementación de la API exigía motivo tanto para "Resuelto" como para "Escalado". Esto creó una discrepancia entre el contrato escrito y el código, la cual debía resolverse antes del Hito 1.
 **Decisión:** Se actualizó el contrato para exigir `motivo` obligatorio tanto en `Resuelto` como en `Escalado`. La regla de negocio es: "Toda transición que saca al ticket del flujo normal (resolución o escalamiento) debe dejar registro del porqué".
 **Alternativas descartadas:**
 - *Quitar la obligación de motivo al escalar en el código (Opción B):* Se descartó porque el worker escala automáticamente y, si no deja motivo, el historial de auditoría (ADR-0004) perdería trazabilidad sobre por qué un ticket se estancó.

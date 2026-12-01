@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vitest';
 import express from 'express';
+import jwt from 'jsonwebtoken';
 import { readFileSync } from 'node:fs';
 
-/** URL canónica pedida en AGENTS/PASO 4.3. Se reescribe el puerto al publicado para tests. */
+/** URL canónica pedida en el CONTRATO. Se reescribe el puerto al publicado para tests. */
 const URL_POR_DEFECTO = 'postgresql://soporteya:dev-only@localhost:5432/soporteya';
 const PUERTO_TEST = process.env.POSTGRES_TEST_PORT ?? '55432';
 
@@ -56,10 +57,15 @@ app.use(apiErrorMiddleware);
 let servidor;
 let baseUrl;
 
+const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-soporteya';
+const TOKEN = jwt.sign({ id: 'dev', rol: 'agente' }, JWT_SECRET, {
+  expiresIn: '1h',
+});
+
 const HEADERS = {
   'Content-Type': 'application/json',
-  // El stub exige Bearer con NODE_ENV=production; en development también funciona.
-  Authorization: 'Bearer integration-test',
+  // C integró JWT real: el Bearer debe estar firmado, no ser un texto cualquiera.
+  Authorization: `Bearer ${TOKEN}`,
 };
 
 beforeAll(async () => {
@@ -124,7 +130,7 @@ async function cerrarTicket(id) {
   }
 }
 
-describe('integración contra PostgreSQL real (AGENTS.md §6 doble barrera)', () => {
+describe('integración contra PostgreSQL real (CONTRATO.md §6 doble barrera)', () => {
   it('1. POST /tickets crea en Abierto con sla_vence_en no nulo', async () => {
     const ticket = await crearTicket();
     expect(ticket.estado).toBe('Abierto');

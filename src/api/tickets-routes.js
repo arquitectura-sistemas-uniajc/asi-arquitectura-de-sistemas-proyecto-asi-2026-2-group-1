@@ -16,7 +16,7 @@ const asyncHandler = (handler) => (req, res, next) => {
   Promise.resolve(handler(req, res, next)).catch(next);
 };
 
-// Rutas acordadas en AGENTS.md §8.
+// Rutas acordadas en CONTRATO.md §8.
 router.get('/', asyncHandler(listarTickets));
 router.post('/', asyncHandler(crearTicket));
 router.get('/:id/historial', asyncHandler(obtenerHistorial));

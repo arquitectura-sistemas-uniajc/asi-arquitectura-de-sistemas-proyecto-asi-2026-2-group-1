@@ -18,7 +18,7 @@ export const SLA_HORAS_POR_PRIORIDAD = Object.freeze({
   baja: 72,
 });
 
-/** AGENTS.md §7: resolver y escalar requieren motivo. */
+/** CONTRATO.md §7: resolver y escalar requieren motivo. */
 const ESTADOS_CON_MOTIVO_OBLIGATORIO = new Set(['Resuelto', 'Escalado']);
 
 function noEncontrado(res) {
@@ -169,7 +169,7 @@ export async function crearTicket(req, res) {
   const horasSla = SLA_HORAS_POR_PRIORIDAD[prioridad];
 
   // El estado NO se toma del body: nace en Abierto por el trigger BEFORE INSERT
-  // (AGENTS.md §6.2 / ADR-0002). Un body con estado:'Cerrado' se ignora.
+  // (CONTRATO.md §6.2 / ADR-0002). Un body con estado:'Cerrado' se ignora.
   const resultado = await pool.query(
     `INSERT INTO tickets
        (titulo, descripcion, prioridad, estado, sla_vence_en)

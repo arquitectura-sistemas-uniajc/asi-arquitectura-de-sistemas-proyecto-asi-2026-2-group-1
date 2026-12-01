@@ -1,5 +1,5 @@
 -- SoporteYa - Migración 001: esquema inicial
--- Contrato: AGENTS.md §6.1 (estados), §7 (transiciones), §8 (endpoints)
+-- Contrato: CONTRATO.md §6.1 (estados), §7 (transiciones), §8 (endpoints)
 -- Pensada para ejecutarse en initdb (directorio de datos limpio).
 -- Idempotente en lo posible: IF NOT EXISTS / ON CONFLICT DO NOTHING.
 
@@ -26,8 +26,8 @@ CREATE TABLE IF NOT EXISTS tickets (
     CHECK (estado IN ('Abierto', 'Asignado', 'En proceso', 'Escalado', 'Resuelto', 'Cerrado'))
 );
 
-COMMENT ON TABLE tickets IS 'Ticket de la mesa de ayuda. Estado gobernado por la doble barrera (AGENTS.md §6).';
-COMMENT ON COLUMN tickets.estado IS 'Uno de los 6 estados canónicos de AGENTS.md §6.1. Cerrado es final.';
+COMMENT ON TABLE tickets IS 'Ticket de la mesa de ayuda. Estado gobernado por la doble barrera (CONTRATO.md §6).';
+COMMENT ON COLUMN tickets.estado IS 'Uno de los 6 estados canónicos de CONTRATO.md §6.1. Cerrado es final.';
 
 CREATE TABLE IF NOT EXISTS ticket_historial (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS ticket_historial (
 
 COMMENT ON TABLE ticket_historial IS 'Auditoría de cambios de estado (GET /tickets/:id/historial).';
 
--- Fuente única de la tabla canónica de AGENTS.md §7.
+-- Fuente única de la tabla canónica de CONTRATO.md §7.
 -- CHECK extra: Cerrado NUNCA puede ser origen, ni por error de siembra (regla de oro §6.1).
 CREATE TABLE IF NOT EXISTS ticket_transiciones (
   origen text NOT NULL,
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS ticket_transiciones (
   )
 );
 
--- Exactamente los 8 pares válidos de AGENTS.md §7. Cerrado no aparece como origen.
+-- Exactamente los 8 pares válidos de CONTRATO.md §7. Cerrado no aparece como origen.
 INSERT INTO ticket_transiciones (origen, destino) VALUES
   ('Abierto',    'Asignado'),
   ('Asignado',   'En proceso'),

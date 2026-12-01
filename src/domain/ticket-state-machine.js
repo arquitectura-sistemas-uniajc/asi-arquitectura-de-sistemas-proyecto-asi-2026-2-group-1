@@ -1,9 +1,9 @@
 /**
- * SoporteYa - Máquina de estados del ticket (Barrera 1, AGENTS.md §6.2).
+ * SoporteYa - Máquina de estados del ticket (Barrera 1, CONTRATO.md §6.2).
  *
  * MÓDULO PURO: sin express, sin pg, sin I/O, sin Date.now().
- * Tabla canónica: AGENTS.md §7. La migración 001_init.sql siembra los mismos 8 pares.
- * Si este archivo y la migración difieren, gana AGENTS.md §7 (§6.2).
+ * Tabla canónica: CONTRATO.md §7. La migración 001_init.sql siembra los mismos 8 pares.
+ * Si este archivo y la migración difieren, gana CONTRATO.md §7 (§6.2).
  */
 
 export const ESTADO_INICIAL = 'Abierto';

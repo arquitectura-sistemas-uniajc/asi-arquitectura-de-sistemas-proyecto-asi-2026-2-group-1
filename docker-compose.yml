@@ -1,4 +1,4 @@
-# SoporteYa - compose base (AGENTS.md §9, paso 5)
+# SoporteYa - compose base (CONTRATO.md §9, paso 5)
 # Todos los valores son placeholders SOLO de desarrollo. En producción se
 # sobreescriben con variables de entorno / .env (archivo NO versionado).
 name: soporteya
@@ -60,12 +60,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-soporteya}
       POSTGRES_USER: ${POSTGRES_USER:-soporteya}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
-      # Puerto adicional para los tests de integración desde el host: en equipos
-      # con PostgreSQL nativo en 5432, Windows entrega las conexiones al servicio
-      # local en vez de al proxy de Docker. 5433 siempre llega al contenedor.
-      - "${POSTGRES_TEST_PORT:-55432}:5432"
+    # Sin `ports:` en el compose base: la base de datos NO se publica al host.
+    # Los tests de integración usan docker-compose.test.yml (override).
     volumes:
       - postgres_data:/var/lib/postgresql/data
       # Migraciones de A (001_init.sql + 002_trigger_transiciones.sql).

@@ -2,7 +2,7 @@ import { TransicionInvalidaError } from '../domain/ticket-state-machine.js';
 
 /**
  * Traduce la Barrera 1 (error de dominio) y la Barrera 2 (error SQL) al mismo
- * contrato HTTP 409: { error: 'TRANSICION_INVALIDA', from, to } (AGENTS.md §6.2).
+ * contrato HTTP 409: { error: 'TRANSICION_INVALIDA', from, to } (CONTRATO.md §6.2).
  * Los demás errores usan la forma uniforme de §8.
  */
 export function apiErrorMiddleware(err, _req, res, _next) {

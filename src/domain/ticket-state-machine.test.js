@@ -8,7 +8,7 @@ import {
   TransicionInvalidaError,
 } from './ticket-state-machine.js';
 
-/** Los 8 pares canónicos de AGENTS.md §7, escritos aquí de forma independiente. */
+/** Los 8 pares canónicos de CONTRATO.md §7, escritos aquí de forma independiente. */
 const PARES_VALIDOS = [
   ['Abierto', 'Asignado'],
   ['Asignado', 'En proceso'],
@@ -20,7 +20,7 @@ const PARES_VALIDOS = [
   ['Resuelto', 'En proceso'],
 ];
 
-describe('máquina de estados (AGENTS.md §7)', () => {
+describe('máquina de estados (CONTRATO.md §7)', () => {
   it('tiene exactamente los 6 estados canónicos y el inicial es Abierto', () => {
     expect(ESTADOS).toEqual([
       'Abierto',

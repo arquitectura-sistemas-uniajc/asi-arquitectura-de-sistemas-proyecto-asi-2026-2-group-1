@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vitest';
 import express from 'express';
+import jwt from 'jsonwebtoken';
 import { pool } from './db.js';
 import authStub from './auth-stub.js';
 import ticketsRoutes from './tickets-routes.js';
@@ -118,7 +119,7 @@ function configurarDb({ estadoTicket = 'Abierto', estadoFinal = 'Abierto' } = {}
   return { client, historial, sentencias, consultas };
 }
 
-describe('auth-stub (AGENTS.md §8)', () => {
+describe('auth-stub (CONTRATO.md §8)', () => {
   it('NODE_ENV=production sin Authorization responde 401', async () => {
     process.env.NODE_ENV = 'production';
     const { status, cuerpo } = await llamar('/whoami');
@@ -134,13 +135,28 @@ describe('auth-stub (AGENTS.md §8)', () => {
     expect(cuerpo.rol).toBe('agente');
   });
 
-  it('production con Bearer también inyecta req.user', async () => {
+  it('production con JWT firmado inyecta req.user y GET /tickets responde 200', async () => {
     process.env.NODE_ENV = 'production';
-    const { status, cuerpo } = await llamar('/whoami', {
-      headers: { Authorization: 'Bearer token-de-prueba' },
+    const secreto = process.env.JWT_SECRET || 'super-secret-soporteya';
+    const token = jwt.sign({ id: 'dev', rol: 'agente' }, secreto, {
+      expiresIn: '1h',
     });
-    expect(status).toBe(200);
-    expect(cuerpo.id).toBe('dev');
+    const autorizacion = { Authorization: `Bearer ${token}` };
+
+    try {
+      // El middleware JWT real de C debe aceptar la firma y dejar pasar /tickets.
+      configurarDb();
+      const tickets = await llamar('/tickets', { headers: autorizacion });
+      expect(tickets.status).toBe(200);
+
+      // /whoami (ruta de prueba) expone req.user para verificar el payload.
+      const quien = await llamar('/whoami', { headers: autorizacion });
+      expect(quien.status).toBe(200);
+      expect(quien.cuerpo.id).toBe('dev');
+      expect(quien.cuerpo.rol).toBe('agente');
+    } finally {
+      process.env.NODE_ENV = 'test';
+    }
   });
 });
 
