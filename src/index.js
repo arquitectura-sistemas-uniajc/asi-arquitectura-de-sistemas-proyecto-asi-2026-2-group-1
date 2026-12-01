@@ -8,7 +8,7 @@ const PORT = Number(process.env.PORT ?? 3000);
 
 app.use(express.json());
 
-// Liveness requerido por Docker, Nginx y el monitor (AGENTS.md §8).
+// Liveness requerido por Docker, Nginx y el monitor (AGENTS.md .
 app.get('/health', (_req, res) => {
   res.status(200).json({
     status: 'ok',
@@ -17,10 +17,10 @@ app.get('/health', (_req, res) => {
 });
 
 // TODO(C): reemplazar authStub por el middleware JWT de /src/auth/.
-// /health se mantiene público (AGENTS.md §8).
+// /health se mantiene público (AGENTS.md).
 app.use(authStub);
 
-// Endpoints de tickets (AGENTS.md §8). El middleware de error va al final.
+// Endpoints de tickets (AGENTS.md). El middleware de error va al final.
 app.use('/tickets', ticketsRoutes);
 app.use(apiErrorMiddleware);
 

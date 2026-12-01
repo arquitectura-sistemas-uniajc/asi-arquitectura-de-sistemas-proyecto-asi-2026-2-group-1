@@ -1,21 +1,14 @@
-# ADR-0002: Estado inicial y creación de tickets
+# ADR-0002 · Estado inicial y creación de tickets
 
-- **Estado:** Aceptado
-- **Fecha:** 2026-11-28
-- **Decidido por:** Integrante A
-- **Relacionado:** AGENTS.md §6.2, §7, §8
+- **Estado:** aceptado
+- **Fecha:** 2026-11-24
+- **Decidido por:** Mónica Ortiz
 
-## Contexto
-
-La máquina de estados de AGENTS.md §7 define transiciones como pares `(origen, destino)`. La creación de un ticket no tiene estado de origen: no existe un `null → Abierto` en la tabla canónica. `POST /tickets` aparece en §8 como "crea ticket en `Abierto` (validado por la máquina)", lo que podría interpretarse como una transición más.
-
-## Decisión
-
-**La creación no es una transición.** `POST /tickets` ignora cualquier `estado` enviado en el body y escribe siempre el estado canónico `Abierto`, exportado por el dominio como `ESTADO_INICIAL`. El trigger `BEFORE INSERT` de `002_trigger_transiciones.sql` exige `NEW.estado = 'Abierto'` y lanza `P0001` con `Estado inicial inválido` si no es así. No se añade ningún par a `ticket_transiciones`.
-
-## Consecuencias
-
-- `TRANSICIONES_VALIDAS` sigue teniendo exactamente 8 pares; las pruebas 6×6 siguen siendo 8 válidas / 28 inválidas.
-- Un `POST` con `estado: "Cerrado"` responde `201` con `estado: "Abierto"` (comportamiento cubierto por test).
-- La regla de oro se refuerza desde el primer insert: nunca se puede crear un ticket cerrado.
-- Si en el futuro se quiere un borrador (`Borrador → Abierto`), hay que cambiar §7 y §6.2 en AGENTS.md primero, y añadir un ADR nuevo.
+**Contexto:** El sistema debe garantizar que un ticket nunca nazca en un estado inválido (ej. "Cerrado"). Sin embargo, la máquina de estados definida en el ADR-0001 (y en el §6.1 del contrato) solo modela transiciones entre estados existentes (`A -> B`), no la creación (`null -> A`). Si la API permitía enviar el estado inicial en el `POST`, un error de la interfaz podría crear tickets cerrados.
+**Decisión:** La creación de un ticket no se modela como una transición. La API ignora cualquier `estado` enviado en el body del `POST /tickets`. El ticket nace siempre en `Abierto`.
+**Alternativas descartadas:**
+- *Agregar un estado "Nuevo" a la máquina:* Se descartó porque añade un estado extra innecesario al flujo de negocio y obliga a hacer una transición artificial `Nuevo -> Abierto` en todos los casos.
+- *Validar el estado inicial solo en la API:* Se descartó porque no cumple con el principio de "doble barrera" del proyecto; un script o acceso directo a la BD podría insertar un estado inválido.
+**Criterio:** RNF-05 (Integridad) y RNF-04 (Seguridad). La base de datos no debe permitir datos inconsistentes.
+**Consecuencias aceptadas:** El trigger `BEFORE INSERT` en la base de datos rechaza cualquier `INSERT` que no sea con `estado = 'Abierto'`. Si en el futuro se requiere que un ticket nazca en otro estado, habrá que modificar el trigger y este ADR.
+**Reversión:** Si el negocio requiere crear tickets en estado "Asignado" directamente (ej. vía integración automática de WhatsApp), se deberá crear una transición explícita `null -> Asignado` en el trigger SQL y en la máquina de estados.
