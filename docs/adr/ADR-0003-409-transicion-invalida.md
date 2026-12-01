@@ -1,23 +1,14 @@
-# ADR-0003: Forma propia del 409 de transición inválida
+# ADR-0003 · Forma propia del 409 de transición inválida
 
-- **Estado:** Aceptado
-- **Fecha:** 2026-11-28
-- **Decidido por:** Integrante A
-- **Relacionado:** AGENTS.md §6.2, §8
+- **Estado:** aceptado
+- **Fecha:** 2026-11-24
+- **Decidido por:** Mónica Ortiz
 
-## Contexto
-
-AGENTS.md §8 define errores uniformes `{ error, message, details }`. Sin embargo, §6.2 muestra literalmente el cuerpo del 409 de transición como `{ "error": "TRANSICION_INVALIDA", "from": "Resuelto", "to": "Abierto" }`. Además, el orden de validación importa: si se valida el `motivo` antes que la transición, `Abierto → Resuelto` con motivo vacío responde 400 en lugar de 409.
-
-## Decisión
-
-1. El 409 de transición usa **exactamente** tres claves: `error`, `from`, `to`. No incluye `message` ni `details`. Es la única excepción a la forma uniforme.
-2. En `PATCH /tickets/:id/estado` el orden es: leer ticket (404) → `validarTransicion` (409) → motivo obligatorio (400) → `UPDATE`/auditoría (200). La transición **siempre gana** a las reglas de negocio del destino.
-3. Barrera 1 y Barrera 2 convergen en el mismo middleware: `TransicionInvalidaError` y SQLSTATE `P0001`/`23514` con texto `Transición inválida: X -> Y` producen el mismo cuerpo 409.
-
-## Consecuencias
-
-- `Abierto → Resuelto` con o sin motivo → **409**.
-- `En proceso → Resuelto` sin motivo → **400 `VALIDACION_INVALIDA`**.
-- Los clientes pueden confiar en `from`/`to` sin parsear mensajes en español.
-- Cualquier nuevo error de transición debe respetar esta forma; agregar `message` rompe el contrato documentado.
+**Contexto:** El contrato del proyecto (`AGENTS.md`) define un formato uniforme de errores (`{ error, message, details }`). Sin embargo, cuando el frontend intenta una transición inválida (ej. un botón mal programado que intenta abrir un ticket cerrado), el cliente necesita saber exactamente *qué* transición falló para mostrar un mensaje útil o corregir la UI, sin tener que parsear un string.
+**Decisión:** El error HTTP 409 (Conflict) por transición inválida usará un cuerpo exacto y específico: `{ "error": "TRANSICION_INVALIDA", "from": "<origen>", "to": "<destino>" }`. Esta es la única excepción al formato uniforme de errores del contrato.
+**Alternativas descartadas:**
+- *Usar el formato uniforme (`message` con string concatenado):* Se descartó porque obliga al frontend a usar expresiones regulares para extraer el origen y destino del string, lo cual es frágil y propenso a errores si cambia el idioma o el texto.
+- *Responder 400 Bad Request en lugar de 409:* Se descartó porque la semántica HTTP indica que 400 es para sintaxis inválida de la petición. El 409 (Conflict) es el estándar para indicar que la petición choca con el estado actual del recurso.
+**Criterio:** RNF-01 (Rendimiento) y RNF-04 (Seguridad). La validación en el dominio (Barrera 1) es rápida y no toca la BD, reduciendo la latencia. La estructura clara ayuda al frontend a fallar de forma segura.
+**Consecuencias aceptadas:** El middleware de errores de la API tiene una excepción explícita para este caso. Los errores 400 (como falta de "motivo") sí usan el formato uniforme.
+**Reversión:** Si el equipo decide estandarizar todos los errores en un formato JSON API (ej. `{"errors": [{"status": "409", "source": {...}}]}`), este ADR se reemplazaría y se tendría que actualizar el frontend.
