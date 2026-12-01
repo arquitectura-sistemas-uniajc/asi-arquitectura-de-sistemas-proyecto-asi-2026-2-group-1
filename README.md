@@ -30,11 +30,11 @@ El proyecto se dividió en tres áreas (A, B y C) para garantizar la separación
 
 **Diagramas de Arquitectura:**
 
-- C1 — Contexto: `docs/arquitectura/c1-contexto.png` (fuente: `c1-contexto.drawio`)
-- C2 — Contenedores: `docs/arquitectura/c2-contenedores.png` (fuente: `c2-contenedores.drawio`)
-- C3 — Componentes: `docs/arquitectura/c3-componentes.png` (fuente: `c3-componentes.drawio`)
-- Red: `docs/arquitectura/red.png` (fuente: `red.drawio`)
-- Despliegue: `docs/arquitectura/despliegue.png` (fuente: `despliegue.drawio`)
+- C1 — Contexto: `docs/arquitectura/c1-contexto.png` (fuente: `docs/arquitectura/c1-contexto.drawio`)
+- C2 — Contenedores: `docs/arquitectura/c2-contenedores.png` (fuente: `docs/arquitectura/c2-contenedores.drawio`)
+- C3 — Componentes: `docs/arquitectura/c3-componentes.png` (fuente: `docs/arquitectura/c3-componentes.drawio`)
+- Red: `docs/arquitectura/red.png` (fuente: `docs/arquitectura/red.drawio`)
+- Despliegue: `docs/arquitectura/despliegue.png` (fuente: `docs/arquitectura/despliegue.drawio`)
 
 **Evidencia en PDF:** `docs/arquitectura/DiagramaC4_Nivel1.pdf` y `docs/arquitectura/DiagramaC4_Nivel2.pdf`.
 
