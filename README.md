@@ -2,10 +2,23 @@
 
 SoporteYa es una plataforma web para centralizar las solicitudes de soporte técnico que actualmente se pierden entre WhatsApp, correo y solicitudes de viva voz. Permite crear tickets, asignarlos a agentes, gestionar su ciclo de vida mediante una estricta máquina de estados y automatizar el escalamiento cuando se vencen los Acuerdos de Nivel de Servicio (SLA).
 
+## Integrantes y Reparto de Responsabilidades
+
+El proyecto se dividió en tres áreas (A, B y C) para garantizar la separación de responsabilidades y el trabajo equitativo. **Cada letra corresponde a una integrante del equipo**:
+
+| Rol | Integrante | Responsabilidad Principal | Carpetas / Archivos Clave |
+| :---: | :--- | :--- | :--- |
+| **A** | **Monica Ortiz** | **Máquina de estados, API y Base de Datos.** Diseñó el flujo de tickets (Abierto → Cerrado), la doble barrera de validación (JS puro + Trigger SQL) y los endpoints REST. | `src/domain/`, `src/api/`, `db/migrations/`, `docs/rnf.md`, `docs/adr/` |
+| **B** | **Valentina Paz** | **Worker de SLA, Integraciones y Despliegue AWS.** Implementa el proceso automático de escalamiento, las notificaciones (Correo/WhatsApp) y la infraestructura en la nube. | `src/worker/`, `src/integrations/`, `infra/nube/`, `docs/despliegue.md`, `MANUAL.md` |
+| **C** | **Natalia Solís** | **Autenticación (JWT), Frontend e Infraestructura.** Implementa el login real, los diagramas C4, la configuración de Nginx y Prometheus. | `src/auth/`, `frontend/`, `infra/nginx/`, `infra/prometheus/`, `docs/arquitectura/` |
+
+> **Nota para el revisor:** Los nombres de las carpetas y los ADRs (ej. `ADR-0003`) hacen referencia a estas áreas (A, B, C) para mantener la trazabilidad del trabajo en el repositorio.
+
 ## Integrantes del equipo
 - Monica Ortiz 
 - Natalia Solís 
 - Valentina Paz 
+
 
 
 ## Documentación y Diseño

@@ -125,6 +125,8 @@ Reglas derivadas:
 | **B** | **Worker de escalamiento** e integraciones (Email/WhatsApp) | `/src/worker/`, `/src/integrations/` |
 | **C** | **Auth**, **Frontend** e **Infraestructura** | `/src/auth/`, `/frontend/`, `/infra/` |
 
+A = Monica Ortiz, B = Valentina Paz, C = Natalia Solís
+
 - Todo cambio que cruces dos áreas (p. ej. nuevo estado que dispare email) requiere **review explícito de ambos integrantes** y un ADR.
 - La máquina de estados es propiedad de **A**; B y C la consumen, **no la duplican**.
 
