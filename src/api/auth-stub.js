@@ -1,22 +1,29 @@
-/**
- * Stub temporal de autenticación (AGENTS.md §8).
- * TODO(C): reemplazar por el middleware JWT real de /src/auth/
- * (verificación de firma, expiración y roles: usuario|agente|senior|admin).
- *
- * NODE_ENV se lee en cada petición para que los tests puedan alternar entorno.
- */
-export function authStub(req, res, next) {
-  const autorizacion =
-    req.get?.('Authorization') ?? req.headers?.authorization ?? '';
-  const bearer = /^Bearer\s+\S+/i.test(autorizacion);
+import jwt from 'jsonwebtoken';
 
-  if (process.env.NODE_ENV === 'production' && !bearer) {
+const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-soporteya';
+
+export function authStub(req, res, next) {
+  // 1. Permitir desarrollo sin token para no romper los tests de A
+  if (process.env.NODE_ENV === 'development' && !req.headers.authorization) {
+    req.user = { rol: 'agente', id: 'dev' };
+    console.warn('[auth-stub] desarrollo sin JWT');
+    return next();
+  }
+
+
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'NO_AUTENTICADO' });
   }
 
-  req.user = { rol: 'agente', id: 'dev' };
-  console.warn('[auth-stub] desarrollo sin JWT');
-  return next();
+  const token = authHeader.split(' ')[1];
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch (err) {
+    return res.status(401).json({ error: 'Token no válido' });
+  }
 }
 
 export default authStub;
