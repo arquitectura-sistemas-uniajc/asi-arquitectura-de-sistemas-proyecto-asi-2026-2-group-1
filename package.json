@@ -1,0 +1,31 @@
+{
+  "name": "soporteYa-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "API de SoporteYa - mesa de ayuda con tickets y SLA",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "vitest run --passWithNoTests src/domain/ticket-state-machine.test.js src/api/tickets-api.test.js",
+    "test:integration": "docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --wait postgres && vitest run src/api/tickets.integration.test.js",
+    "test:all": "npm test && npm run test:integration",
+    "lint": "echo \"TODO: ESLint (Integrante C)\""
+  },
+  "dependencies": {
+    "@prometheus-io/client": "^0.16.1",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true
+  }
+}
