@@ -65,6 +65,17 @@ No hay reglas de entrada para 3000, 3001, 5432, 6379 ni 9090. Las pruebas extern
 
 La IP pública anterior es la utilizada al realizar las pruebas; al detener e iniciar la instancia puede cambiar. Los puertos API y PostgreSQL no resultaron accesibles desde Internet durante la verificación.
 
+### Prometheus
+
+Prometheus está ejecutándose en la instancia EC2 y consulta las métricas de ambas réplicas de la API. La verificación se realizó después del despliegue del commit `d2eb848`.
+
+| Objetivo | Endpoint | Estado |
+|---|---|---|
+| API 1 | `api-1:3000/metrics` | UP |
+| API 2 | `api-2:3000/metrics` | UP |
+
+Las dos APIs respondieron en `/metrics` y Prometheus reportó `health: up` para ambos objetivos. El worker y Nginx no forman parte de este monitoreo.
+
 ## 5. Evidencias
 
 - Mapa de recursos del VPC utilizado: ![Mapa de recursos](despliegue/resource-map.png)
