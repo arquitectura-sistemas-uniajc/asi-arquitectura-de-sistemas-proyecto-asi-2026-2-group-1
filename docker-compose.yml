@@ -114,8 +114,7 @@ services:
     restart: unless-stopped
     ports:
       - "${PROMETHEUS_PORT:-9090}:9090"
-    # TODO(C): montar ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-    # y añadir targets: api-1:3000, api-2:3000, nginx, worker.
-
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
 volumes:
   postgres_data:

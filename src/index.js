@@ -3,8 +3,13 @@ import authStub from './api/auth-stub.js';
 import ticketsRoutes from './api/tickets-routes.js';
 import { apiErrorMiddleware } from './api/error-middleware.js';
 
+import { Registry, collectDefaultMetrics } from '@prometheus-io/client';
+
 const app = express();
 const PORT = Number(process.env.PORT ?? 3000);
+
+const metricsRegistry = new Registry();
+collectDefaultMetrics({ register: metricsRegistry });
 
 app.use(express.json());
 
@@ -16,8 +21,18 @@ app.get('/health', (_req, res) => {
   });
 });
 
+app.get('/metrics', async (_req, res, next) => {
+  try {
+    res.set('Content-Type', metricsRegistry.contentType);
+    res.end(await metricsRegistry.metrics());
+  } catch (error) {
+    next(error);
+  }
+});
+
 // TODO(C): reemplazar authStub por el middleware JWT de /src/auth/.
 // /health se mantiene público (CONTRATO.md).
+
 app.use(authStub);
 
 // Endpoints de tickets (CONTRATO.md). El middleware de error va al final.
