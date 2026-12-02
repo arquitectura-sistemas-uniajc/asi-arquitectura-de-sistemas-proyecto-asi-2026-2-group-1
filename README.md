@@ -12,19 +12,34 @@ El proyecto se dividió en tres áreas (A, B y C) para garantizar la separación
 | **B** | **Valentina Paz** | [@ValenPaz](https://github.com/Valenpaz) | **Worker de SLA, Integraciones y Despliegue AWS.** Proceso automático de escalamiento, notificaciones e infraestructura. |
 | **C** | **Natalia Solís** | [@NataliaSolis08](https://github.com/NataliaSolis08) | **Autenticación (JWT), Frontend e Infraestructura.** Login real, diagramas C4, configuración de Nginx y Prometheus. |
 
+
 ## Documentación y Diseño
 
 **Requisitos y Contrato:**
+
 - [Requisitos No Funcionales (RNF)](docs/rnf.md)
 - [Contrato del equipo y reglas de negocio](CONTRATO.md)
 - [Evidencia de Despliegue en AWS](docs/despliegue.md)
 
 **Diagramas de Arquitectura:**
-- [C1 — Contexto](docs/arquitectura/c1-contexto.png) *(Fuente: [c1-contexto.drawio](docs/arquitectura/c1-contexto.drawio))*
-- [C2 — Contenedores](docs/arquitectura/c2-contenedores.png) *(Fuente: [c2-contenedores.drawio](docs/arquitectura/c2-contenedores.drawio))*
-- [C3 — Componentes](docs/arquitectura/c3-componentes.png) *(Fuente: [c3-componentes.drawio](docs/arquitectura/c3-componentes.drawio))*
-- [Red](docs/arquitectura/red.png) *(Fuente: [red.drawio](docs/arquitectura/red.drawio))* | [Plan de Red](docs/arquitectura/red.md)
-- [Despliegue](docs/arquitectura/despliegue.png) *(Fuente: [despliegue.drawio](docs/arquitectura/despliegue.drawio))*
+
+- [C1 — Contexto](docs/arquitectura/c1-contexto.png) (fuente: [c1-contexto.drawio](docs/arquitectura/c1-contexto.drawio))
+- [C2 — Contenedores](docs/arquitectura/c2-contenedores.png) (fuente: [c2-contenedores.drawio](docs/arquitectura/c2-contenedores.drawio))
+- [C3 — Componentes](docs/arquitectura/c3-componentes.png) (fuente: [c3-componentes.drawio](docs/arquitectura/c3-componentes.drawio))
+- [Red](docs/arquitectura/red.png) (fuente: [red.drawio](docs/arquitectura/red.drawio)) — [Plan de Red](docs/arquitectura/red.md)
+- [Diseño de despliegue](docs/arquitectura/despliegue.png) (fuente: [despliegue.drawio](docs/arquitectura/despliegue.drawio))
+- [Despliegue real en AWS](docs/arquitectura/despliegue-aws.png) (fuente: [despliegue-aws.drawio](docs/arquitectura/despliegue-aws.drawio))
+
+**Evidencia en PDF:** `docs/arquitectura/DiagramaC4_Nivel1.pdf` y `docs/arquitectura/DiagramaC4_Nivel2.pdf`.
+
+**Decisiones de Arquitectura (ADRs):**
+
+- [Carpeta de ADRs](docs/adr/)
+- [ADR-0002: Estado inicial y creación](docs/adr/ADR-0002-estado-inicial-y-creacion.md)
+- [ADR-0003: 409 Transición inválida](docs/adr/ADR-0003-409-transicion-invalida.md)
+- [ADR-0004: Auditoría API-only](docs/adr/ADR-0004-auditoria-api-only.md)
+- [ADR-0005: SLA por prioridad](docs/adr/ADR-0005-sla-por-prioridad.md)
+- [ADR-0006: Motivo al escalar](docs/adr/ADR-0006-motivo-al-escalar.md)
 
 **Decisiones de Arquitectura (ADRs):**
 - [Carpeta de ADRs](docs/adr/)

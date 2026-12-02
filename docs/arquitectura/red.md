@@ -1,21 +1,11 @@
 # Plan de Red — SoporteYa
 
-## VPC y Subredes
-- **VPC:** 10.0.0.0/16
-- **Subred Pública:** 10.0.1.0/24 (us-east-1a) -> Aloja la EC2.
-- **Subred Privada:** 10.0.2.0/24 (us-east-1a) -> Aloja la Base de Datos (PostgreSQL).
+## Red utilizada en el despliegue de Hito 1
 
-## Rutas
-- **Pública:** 0.0.0.0/0 -> Internet Gateway (IGW).
-- **Privada:** Sin ruta a Internet (sin NAT Gateway para aislar totalmente la DB).
+La instancia EC2 `soporteya-web` se desplegó en la región `us-east-2`, dentro de la VPC predeterminada `vpc-0d9c5194409d875a7`, con CIDR `172.31.0.0/16`.
 
-## Reglas de Security Group (Justificadas)
-| Tipo | Puerto | Origen | Justificación |
-|---|---|---|---|
-| HTTP | 80 | 0.0.0.0/0 | Sirve la app web al público a través de Nginx. |
-| SSH | 22 | IP del administrador | Acceso administrativo exclusivo para despliegue. |
-| PostgreSQL | 5432 | sg-web | Solo la API (dentro de la EC2) accede a la DB. |
-| Node API | 3000 | sg-web | Solo Nginx balancea el tráfico hacia la API. No expuesto a internet. |
+La instancia está en la subred pública predeterminada `subnet-04f8edb5384ee6a38`, CIDR `172.31.32.0/20`, zona de disponibilidad `us-east-2c`. La tabla de rutas asociada es `rtb-0433c540111ab56eb`.
 
-## Aislamiento
-La base de datos no tiene IP pública ni ruta desde Internet Gateway. Su puerto 5432 está cerrado al exterior y solo responde a peticiones internas de la subred privada.
+El grupo de seguridad `soporteya-web-sg` permite tráfico HTTP por el puerto 80 desde Internet y SSH por el puerto 22 desde una dirección IP administrativa. Los puertos 3000 y 5432 no están expuestos públicamente: la comprobación externa del puerto 3000 expiró y la conexión externa al 5432 falló.
+
+Esta configuración describe el despliegue realizado para Hito 1. El diagrama de arquitectura objetivo puede mostrar una VPC y subredes diferentes; debe identificarse como diseño objetivo y no como infraestructura ya desplegada.
