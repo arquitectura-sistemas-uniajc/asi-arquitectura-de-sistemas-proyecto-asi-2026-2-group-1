@@ -1,75 +1,119 @@
 # Manual de operación — SoporteYa
 
-> TODO(B): completar con los pasos reales del despliegue en AWS.
+## Estado del despliegue
 
-## Requisitos
-- Docker y Docker Compose.
-- Node.js >= 20.
+La instancia EC2 `soporteya-web` está en `us-east-2` y ejecuta el stack con Docker Compose. El detalle de la red y las verificaciones está en [`docs/despliegue.md`](docs/despliegue.md).
 
-## Levantar el stack local
+La aplicación expone NGINX por HTTP en el puerto 80. La ruta pública verificada es `/api/health`. No hay un servicio `web` para el frontend en el Compose actual.
+
+## Requisitos y secretos
+
+- Ubuntu 24.04, Docker y Docker Compose en la instancia.
+- La llave `soporteya-kp.pem` se conserva fuera del repositorio.
+- Los secretos de producción están en `.env` en la instancia. Git excluye `.env`; no se debe compartir ni subir al repositorio.
+- El grupo de seguridad permite HTTP por el puerto 80 y SSH por el 22 desde la IP administrativa. No permite acceso entrante a 3000, 3001, 5432, 6379 ni 9090.
+
+## Operar el stack en AWS
+
+Conéctate desde el computador usando la IPv4 pública vigente que muestra la consola de EC2:
+
+```bash
+ssh -i ~/soporteya-kp.pem ubuntu@<IP_PUBLICA_ACTUAL>
+```
+
+En la instancia:
+
+```bash
+cd ~/asi-arquitectura-de-sistemas-proyecto-asi-2026-2-group-1
+sudo docker compose ps
+sudo docker compose exec nginx nginx -t
+curl -i http://localhost/api/health
+```
+
+Para verificar el servicio desde fuera de la instancia:
+
+```bash
+curl -i http://<IP_PUBLICA_ACTUAL>/api/health
+```
+
+Debe responder HTTP 200 con `{"status":"ok",...}`. La IPv4 pública puede cambiar al detener e iniciar la instancia.
+
+Para revisar errores:
+
+```bash
+sudo docker compose logs --tail=100 postgres
+sudo docker compose logs --tail=100 nginx
+sudo docker compose ps
+```
+
+Para iniciar o detener la instancia, usa **Start instance** o **Stop instance** desde EC2. No elijas **Terminate** si quieres conservarla.
+
+## Ejecutar el proyecto localmente
+
 ```bash
 cp .env.example .env
 docker compose up -d --build
-curl http://localhost:3000/health
+curl -i http://localhost:3000/health
+curl -i http://localhost:3001/health
 ```
 
-El compose base levanta `api-1`, `api-2`, `nginx`, `postgres`, `redis`, `worker` y `prometheus`.
-Nginx publica el puerto 80 y redirige a las dos réplicas de la API.
+Para ejecutar las pruebas del proyecto:
 
-Verificar las dos réplicas:
 ```bash
-curl http://localhost:3000/health
-curl http://localhost:3001/health
+npm test
+npm run test:integration
+npm run test:all
 ```
 
-> TODO(B): confirmar los puertos reales y el comando de arranque tras el despliegue en AWS.
+La prueba de latencia de Hito 1 usa `infra/k6/health.js`. Se ejecutó contra `/api/health` con hasta 5 usuarios durante 60 segundos: 130 respuestas HTTP 200 y p95 de 89,26 ms. Ese resultado mide dicha ruta y carga desde el computador que ejecuta k6.
 
-## Variables de entorno
-Copia `.env.example` a `.env` y ajusta:
-- `JWT_SECRET`: cadena larga y aleatoria (obligatoria en producción).
-- `DATABASE_URL`: cadena de conexión a PostgreSQL.
-- `SMTP_*` y `WHATSAPP_*`: credenciales de integraciones (B).
+## Migraciones y datos
 
-> TODO(B): indicar la fuente real de los secretos (p. ej. AWS Secrets Manager / SSM).
+Las migraciones de `db/migrations/` se aplican al inicializar un volumen de PostgreSQL vacío. Antes de cualquier migración o mantenimiento, verifica el servicio y crea un respaldo.
 
-## Migraciones y base de datos
-Las migraciones en `db/migrations/` se aplican **solo al crear el volumen**.
-Para re-aplicarlas:
-```bash
-docker compose down -v
-docker compose up -d --build
-```
+En la instancia desplegada, no elimines ni recrees el volumen para aplicar migraciones. Haz un respaldo antes de cualquier cambio y aplica las migraciones con un procedimiento revisado.
 
-> TODO(B): advertir que `down -v` elimina los datos del volumen y documentar el procedimiento
-> de migración en el entorno desplegado.
-
-## Ejecutar los tests
-```bash
-npm test                # dominio + API (sin base de datos)
-npm run test:integration # contra PostgreSQL real
-npm run test:all        # ambas suites
-```
-
-`test:integration` levanta PostgreSQL con el override `docker-compose.test.yml`, que publica
-`${POSTGRES_TEST_PORT:-55432}` en el host. El compose base **no** publica PostgreSQL.
-
-> TODO(B): añadir el comando de k6 (`infra/k6/`) usado para verificar el p95.
-
-## Despliegue en AWS
-> TODO(B): enlazar a la guía `despliegue-paso-a-paso-aws` y a `docs/despliegue.md`.
+`docker compose down -v` elimina los volúmenes y solo debe usarse en un entorno local desechable cuyos datos se puedan perder.
 
 ## Backup y restauración (RNF-08)
-- **RTO:** ≤ 2 horas.
-- **RPO:** ≤ 24 horas.
-- Backup diario con `pg_dump`.
-- La restauración se documenta en el `TODO(B)` de `docs/despliegue.md`.
 
-## Observabilidad
-- Métricas en `GET /metrics` (C).
-- Prometheus en `http://localhost:9090`.
-- Alertas configuradas en `infra/prometheus/` (C).
+### Respaldo automático
+
+La política de Amazon Data Lifecycle Manager `policy-067a112522398d73f` está habilitada en `us-east-2`. Apunta al volumen EBS etiquetado `Backup=soporteya`, crea un snapshot cada 24 horas a las 09:00 UTC y conserva los 7 más recientes.
+
+El primer snapshot aún está pendiente de verificación. Confirma en EC2 → Elastic Block Store → Instantáneas que exista un snapshot del volumen `vol-0419339dc1b75f106` con estado **Completada** antes de afirmar que el respaldo se ejecutó.
+
+### Respaldo manual
+
+Desde la carpeta del proyecto en la instancia:
+
+```bash
+sudo docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$HOME/soporteya-$(date -u +%Y%m%d-%H%M%S).dump"
+ls -lh ~/soporteya-*.dump
+```
+Los respaldos pueden contener datos de la aplicación. No se deben subir al repositorio ni compartir públicamente.
+Restauración de prueba
+Restaura en una base separada para no sobrescribir producción:
+
+```bash
+sudo docker compose exec -T postgres sh -c 'createdb -U "$POSTGRES_USER" soporteya_restore_test'
+sudo docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d soporteya_restore_test --no-owner' < "$HOME/<ARCHIVO_DUMP>"
+```
+
+Reemplaza <ARCHIVO_DUMP> por el nombre del respaldo mostrado por ls.
+
+La prueba realizada tardó 0,321 s en ejecutar pg_restore. Los conteos de la base original y de prueba coincidieron: 0 tickets, 0 registros de historial y 8 transiciones. Como no había tickets, no se verificó la conservación de tickets. Ese tiempo mide la restauración de la base de prueba, no la recuperación integral del servicio; RTO y RPO siguen pendientes de demostración completa.
+
+Al terminar, elimina únicamente la base de prueba:
+
+```bash
+sudo docker compose exec -T postgres sh -c 'dropdb -U "$POSTGRES_USER" soporteya_restore_test'
+```
+
+## Observabilidad y componentes pendientes
+
+Prometheus y el worker aparecen en el Compose. La configuración de targets de Prometheus no se ha confirmado. El worker está pendiente de implementación. No se debe reportar ninguno como funcional hasta verificarlo.
 
 ## Problemas comunes
-- **Error 401 en producción:** falta el header `Authorization: Bearer <JWT>`.
-- **Postgres no arranca:** `docker compose down -v` para recrear el volumen.
-- **Tests de integración fallan:** correr `npm run test:integration` (ya incluye el override del compose).
+
+- **Postgres no arranca:** revisar `sudo docker compose ps` y `sudo docker compose logs --tail=100 postgres`. No eliminar el volumen para intentar corregirlo.
