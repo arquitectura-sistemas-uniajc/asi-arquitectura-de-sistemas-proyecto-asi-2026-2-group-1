@@ -76,6 +76,8 @@ Prometheus está ejecutándose en la instancia EC2 y consulta las métricas de a
 
 Las dos APIs respondieron en `/metrics` y Prometheus reportó `health: up` para ambos objetivos. El worker y Nginx no forman parte de este monitoreo.
 
+![Objetivos Prometheus en estado UP](despliegue/prometheus-targets.png)
+
 ## 5. Evidencias
 
 - Mapa de recursos del VPC utilizado: ![Mapa de recursos](despliegue/resource-map.png)
