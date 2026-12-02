@@ -81,7 +81,7 @@ La IP pública anterior es la utilizada al realizar las pruebas; al detener e in
 |---|---|---|
 | RNF-01 (latencia p95 < 500 ms) | `docs/despliegue/k6-rnf01.png`; prueba k6 sobre `/api/health` mediante NGINX, con hasta 5 usuarios durante 60 s | Cumple en esta prueba: p95 = 89,26 ms; 130/130 respuestas HTTP 200. |
 | RNF-07 — Costo ≤ US$60/mes | Estimación base y Billing de dic 2026 | Gasto observado: US$0,17. Es un acumulado parcial; por sí solo no demuestra el costo mensual proyectado. |
-| RNF-08 — RTO ≤ 2 h, RPO ≤ 24 h | Prueba de restauración desde respaldo | Pendiente: no se aportó evidencia de restauración ni tiempo medido |
+| RNF-08 — RTO ≤ 2 h, RPO ≤ 24 h | Política DLM `policy-067a112522398d73f` y restauración manual aislada con `pg_dump`/`pg_restore` | Parcial: política diaria habilitada, pero el primer snapshot está pendiente de verificación. La restauración de prueba tardó 0,321 s; conteos: 0 tickets, 0 historial y 8 transiciones. No había tickets para verificar ni se midió la recuperación completa del servicio; RTO y RPO siguen pendientes. |
 
 ## 7. Costos
 
@@ -114,4 +114,4 @@ Este total corresponde al gasto registrado hasta la fecha de consulta. No repres
 
 ## 8. Rollback y recuperación
 
-No se ha demostrado un rollback ni una restauración de PostgreSQL. Antes de declarar cumplidos RTO/RPO, falta documentar y probar un respaldo y su restauración. No se debe usar `docker compose down -v` como procedimiento de recuperación sin un respaldo verificado, porque elimina el volumen de datos.
+Se probó la restauración de PostgreSQL en una base separada; duró 0,321 s y coincidieron los conteos con la base original. No se probó la recuperación completa del servicio ni la restauración desde un snapshot DLM. El primer snapshot de la política diaria sigue pendiente de verificación. No usar `docker compose down -v` en la instancia desplegada.
