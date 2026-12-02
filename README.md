@@ -34,7 +34,7 @@ El proyecto se dividió en tres áreas (A, B y C) para garantizar la separación
 - C2 — Contenedores: `docs/arquitectura/c2-contenedores.png` (fuente: `docs/arquitectura/c2-contenedores.drawio`)
 - C3 — Componentes: `docs/arquitectura/c3-componentes.png` (fuente: `docs/arquitectura/c3-componentes.drawio`)
 - Red: `docs/arquitectura/red.png` (fuente: `docs/arquitectura/red.drawio`)
-- Despliegue: `docs/arquitectura/despliegue.png` (fuente: `docs/arquitectura/despliegue.drawio`)
+- Despliegue: `docs/arquitectura/despliegue-aws.png` (fuente: `docs/arquitectura/despliegue-aws.drawio`)
 
 **Evidencia en PDF:** `docs/arquitectura/DiagramaC4_Nivel1.pdf` y `docs/arquitectura/DiagramaC4_Nivel2.pdf`.
 
